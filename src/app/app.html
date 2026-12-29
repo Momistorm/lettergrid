@@ -1,126 +1,76 @@
 <header>
-  <h1>Lettergrid <small>alpha</small></h1>
-  <nav aria-label="Game mode">
-    <button
-      type="button"
-      [attr.aria-pressed]="game.mode() === 'daily'"
-      (click)="play($event, 'daily')"
-    >
-      Daily
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="game.mode() === 'practice'"
-      (click)="play($event, 'practice')"
-    >
-      Practice
-    </button>
-    <button type="button" aria-label="How to play" (click)="help.showModal()">?</button>
-  </nav>
+  <h1>Lettergrid</h1>
+  <span>Word {{ game.level() + 1 }} of {{ wordCount }}</span>
 </header>
 
 <main>
-  <div class="board" role="grid" aria-label="Guesses">
-    @for (row of game.rows(); track $index) {
-      <div class="row" role="row">
-        @for (tile of row; track $index) {
-          <div
-            class="tile"
-            role="gridcell"
-            [class]="tile.mark ?? ''"
-            [class.filled]="tile.letter && !tile.mark"
-            [style.animation-delay.ms]="tile.mark ? $index * 90 : 0"
-            [attr.aria-label]="
-              tile.letter ? tile.letter + (tile.mark ? ', ' + tile.mark : '') : 'empty'
-            "
-          >
-            {{ tile.letter }}
-          </div>
-        }
-      </div>
-    }
-  </div>
-
-  <p class="message" role="status">
-    @switch (game.status()) {
-      @case ('won') {
-        Solved in {{ game.guesses().length }} of 6!
-      }
-      @case ('lost') {
-        The word was <strong>{{ game.answer() }}</strong>
-      }
-      @default {
-        {{ game.message() }}
-      }
-    }
-  </p>
-
-  @if (game.status() === 'playing') {
-    <div class="keyboard">
-      @for (row of keyboard; track $index) {
-        <div class="keys">
-          @for (key of row; track key) {
-            <button
-              type="button"
-              [class]="game.keyMarks().get(key) ?? ''"
-              [class.wide]="key.length > 1"
+  @if (game.status() === 'finished') {
+    <section class="finish" role="status">
+      <p>You found every word. The password is</p>
+      <p class="password">{{ password }}</p>
+    </section>
+  } @else {
+    <div class="board" role="grid" aria-label="Guesses" [style.--letters]="game.answer().length">
+      @for (row of game.rows(); track $index) {
+        <div class="row" role="row">
+          @for (tile of row; track $index) {
+            <div
+              class="tile"
+              role="gridcell"
+              [class]="tile.mark ?? ''"
+              [class.filled]="tile.letter && !tile.mark"
+              [style.animation-delay.ms]="tile.mark ? $index * 90 : 0"
               [attr.aria-label]="
-                key + (game.keyMarks().has(key) ? ', ' + game.keyMarks().get(key) : '')
+                tile.letter ? tile.letter + (tile.mark ? ', ' + tile.mark : '') : 'empty'
               "
-              (click)="tapKey($event, key)"
             >
-              {{ key === 'Backspace' ? '⌫' : key }}
-            </button>
+              {{ tile.letter }}
+            </div>
           }
         </div>
       }
     </div>
-  } @else {
-    <section class="result">
-      <div class="actions">
-        <button type="button" class="primary" (click)="share()">
-          {{ copied() ? 'Copied' : 'Copy result' }}
-        </button>
-        <button type="button" (click)="play($event, 'practice')">
-          {{ game.mode() === 'daily' ? 'Practice' : 'New word' }}
+
+    <p class="message" role="status">
+      @switch (game.status()) {
+        @case ('solved') {
+          Correct!
+        }
+        @case ('failed') {
+          No guesses left
+        }
+        @default {
+          {{ game.message() }}
+        }
+      }
+    </p>
+
+    @if (game.status() === 'playing') {
+      <div class="keyboard">
+        @for (row of keyboard; track $index) {
+          <div class="keys">
+            @for (key of row; track key) {
+              <button
+                type="button"
+                [class]="game.keyMarks().get(key) ?? ''"
+                [class.wide]="key.length > 1"
+                [attr.aria-label]="
+                  key + (game.keyMarks().has(key) ? ', ' + game.keyMarks().get(key) : '')
+                "
+                (click)="tapKey($event, key)"
+              >
+                {{ key === 'Backspace' ? '⌫' : key }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="next">
+        <button type="button" class="primary" (click)="game.continue()">
+          {{ game.status() === 'solved' ? 'Next word' : 'Try again' }}
         </button>
       </div>
-      @if (game.message()) {
-        <p role="alert">{{ game.message() }}</p>
-      }
-      @if (game.mode() === 'daily') {
-        <dl>
-          <div>
-            <dt>Played</dt>
-            <dd>{{ game.stats().played }}</dd>
-          </div>
-          <div>
-            <dt>Won</dt>
-            <dd>{{ winRate() }}%</dd>
-          </div>
-          <div>
-            <dt>Streak</dt>
-            <dd>{{ game.stats().streak }}</dd>
-          </div>
-          <div>
-            <dt>Best</dt>
-            <dd>{{ game.stats().bestStreak }}</dd>
-          </div>
-        </dl>
-        <p>A new word appears at midnight.</p>
-      }
-    </section>
+    }
   }
 </main>
-
-<dialog #help aria-labelledby="help-title">
-  <h2 id="help-title">How to play</h2>
-  <p>Find the five-letter word in six guesses. After each guess the tiles change color:</p>
-  <ul>
-    <li><span class="swatch correct"></span> right letter, right place</li>
-    <li><span class="swatch present"></span> right letter, wrong place</li>
-    <li><span class="swatch absent"></span> letter not in the word (or no more of it)</li>
-  </ul>
-  <p>Daily is the same word for everyone. Practice gives you a random word.</p>
-  <form method="dialog"><button class="primary">Got it</button></form>
-</dialog>

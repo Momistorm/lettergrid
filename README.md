@@ -1,7 +1,10 @@
 # Lettergrid
 
-A daily five-letter word game built with Angular. One self-contained app: no
-backend, no accounts. Progress and statistics stay in the browser.
+A word riddle for an escape room, built with Angular. The player guesses several
+words one after another and gets a password at the end. After six misses, the same
+word starts over. Progress stays in the browser.
+
+To change the words or the password, edit `src/app/riddle.ts`.
 
 ## Development
 
@@ -20,9 +23,7 @@ The repository needs **Settings > Pages > Source: GitHub Actions**.
 
 ## Structure
 
-- `src/app/game/logic.ts`: rules and choice of the daily word
-- `src/app/game/game-store.ts`: game state, storage and statistics
+- `src/app/riddle.ts`: words and password
+- `src/app/game/logic.ts`: marking of guesses
+- `src/app/game/game-store.ts`: game state and storage
 - `src/app/app.*`: user interface
-- `src/app/game/words.ts`: word lists, see `THIRD_PARTY_NOTICES.md`
-
-Because there is no backend, the solutions are part of the downloaded code.
