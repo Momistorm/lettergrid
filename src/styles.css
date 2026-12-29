@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f6f8, #14171d);
+  --text: light-dark(#1a1e26, #eef0f4);
+  --muted: light-dark(#596172, #9ba4b5);
+  --line: light-dark(#bcc3cf, #434b5a);
+  --key: light-dark(#dce0e7, #353c49);
+  --correct: #2563c9;
+  --present: #b45309;
+  --absent: light-dark(#687081, #232830);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
